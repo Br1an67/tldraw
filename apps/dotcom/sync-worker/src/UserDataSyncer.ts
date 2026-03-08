@@ -481,7 +481,11 @@ export class UserDataSyncer {
 
 			if (res.type === 'reboot') {
 				this.logEvent({ type: 'not_enough_history_for_fast_reboot', id: this.userId })
-				if (hard) throw new Error('reboot loop, waiting')
+				if (hard) {
+					throw new Error(
+						'Reboot loop detected. This can happen during local development if the database was reset while the browser has cached state. Try clearing browser storage (DevTools > Application > Storage > Clear site data) and refreshing the page.'
+					)
+				}
 				return this.boot(true, signal)
 			}
 			resumeData = { sequenceId: res.sequenceId, lastSequenceNumber: res.sequenceNumber }
